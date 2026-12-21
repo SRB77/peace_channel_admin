@@ -1,0 +1,48 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isActiveAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
+    }
+
+    match /admins/{adminId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /users/{userId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /circulars/{circularId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /events/{eventId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /successStories/{storyId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /researches/{researchId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /internships/{internshipId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    match /helpdesk/{itemId} {
+      allow read, write: if isActiveAdmin();
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
